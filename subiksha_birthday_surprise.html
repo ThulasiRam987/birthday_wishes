@@ -404,7 +404,52 @@
       margin: 48px 0 8px;
       display: flex;
       flex-direction: column;
-      align-items: center
+      align-items: center;
+      transition: opacity .4s ease, transform .4s ease
+    }
+
+    .cakebox.fade {
+      opacity: 0;
+      transform: scale(.94)
+    }
+
+    .cakebox.hide {
+      display: none
+    }
+
+    #bdayPic {
+      display: none;
+      margin: 26px 0 8px;
+      padding: 5px;
+      width: min(440px, 90vw);
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--gold), var(--cream2), var(--coral2), var(--gold2));
+      box-shadow: 0 0 0 2px rgba(253, 248, 240, .55), 0 0 40px rgba(223, 182, 120, .45), 0 22px 52px rgba(0, 0, 0, .75)
+    }
+
+    #bdayPic.on {
+      display: block;
+      animation: picIn .7s cubic-bezier(.34, 1.56, .64, 1) forwards
+    }
+
+    #bdayPic img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 17px;
+      border: 3px solid var(--cream)
+    }
+
+    @keyframes picIn {
+      from {
+        opacity: 0;
+        transform: scale(.86) translateY(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0)
+      }
     }
 
     #candles {
@@ -1041,6 +1086,7 @@
         <div class="slice" id="slice"></div>
         <div id="cut"><em>Drag the knife down ↓</em><i id="cutline"></i></div>
       </div>
+      <div id="bdayPic"><img src="subiksha.png" alt="Happy Birthday Subiksha"></div>
       <div class="row" id="s2n">
         <p class="hint" id="s2h">9 candles lit</p>
       </div>
@@ -1170,6 +1216,7 @@
     function initCake() {
       stopFx(); lit = Array(9).fill(1); cutDone = false; $('#s2e').textContent = 'Step 01 • Make a Wish'; $('#s2t').textContent = 'Close Your Eyes & Blow Out the Candles'; $('#s2s').textContent = 'Tap each flame to blow it out, or use your microphone and really blow!';
       $('#s2c').innerHTML = `<button class="btn sm" id="micb" onclick="toggleMic()">🎤 <span id="mict">Use Microphone to Blow</span></button>`;
+      $('.cakebox').classList.remove('fade', 'hide'); $('#bdayPic').classList.remove('on');
       $('#slice').classList.remove('out'); $('#cut').classList.remove('on'); $('#candles').classList.remove('off'); $('#cutline').style.height = 0;
       const cols = ['#F26A5A,#FF8A7A', '#EED6B0,#C8964B', '#38BDF8,#6366F1', '#34D399,#14B8A6', '#FCD34D,#F97316', '#F472B6,#EC4899', '#A78BFA,#7C3AED', '#FB7185,#E11D48', '#60A5FA,#2563EB'];
       $('#candles').innerHTML = cols.map((c, i) => `<button class="cdl" onclick="blow(${i})" aria-label="Blow out candle ${i + 1}"><div class="slot" id="sl${i}"><div class="fl"></div></div><div class="wick"></div><div class="stick" style="background:linear-gradient(${c})"></div></button>`).join('');
@@ -1188,10 +1235,17 @@
       z.onpointerup = z.onpointercancel = () => { y0 = null; $('#cutline').style.height = 0 }
     })();
     function doCut() {
-      if (cutDone) return; cutDone = true; $('#cut').classList.remove('on'); $('#slice').classList.add('out'); slash(); crackers(); setTimeout(playSong, 300);
-      $('#s2e').textContent = 'Step 01 • Celebration'; $('#s2t').textContent = `Happy Birthday, ${D.name}! 🎶`; $('#s2s').textContent = 'Enjoy your first slice while the birthday song plays!';
-      $('#s2c').innerHTML = `<button class="btn sm" onclick="playSong()">🎵 Replay Song</button><button class="btn sm" onclick="crackers()">🎆 More Crackers</button>`;
-      $('#s2n').innerHTML = `<button class="btn g" onclick="go(3)">Next: Pop the Balloons →</button>`
+      if (cutDone) return; cutDone = true; $('#cut').classList.remove('on'); $('#slice').classList.add('out'); slash();
+      $('#s2n').innerHTML = '';
+      fxT.push(setTimeout(() => $('.cakebox').classList.add('fade'), 380));
+      fxT.push(setTimeout(() => {
+        if (stage !== 2 || !cutDone) return;
+        $('.cakebox').classList.add('hide'); $('#bdayPic').classList.add('on');
+        $('#s2e').textContent = 'Step 01 • Celebration'; $('#s2t').textContent = `Happy Birthday, ${D.name}! 🎶`; $('#s2s').textContent = 'Celebrating you while the birthday song plays!';
+        $('#s2c').innerHTML = `<button class="btn sm" onclick="playSong()">🎵 Replay Song</button><button class="btn sm" onclick="crackers()">🎆 More Crackers</button>`;
+        $('#s2n').innerHTML = `<button class="btn g" onclick="go(3)">Next: Pop the Balloons →</button>`;
+        crackers(); playSong();
+      }, 800));
     }
     async function toggleMic() {
       if (micOn) { stopMic(); return }
